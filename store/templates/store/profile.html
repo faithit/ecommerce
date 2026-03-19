@@ -1,0 +1,129 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 0.8fr 1.2fr;
+        gap: 22px;
+    }
+
+    .profile-card,
+    .profile-form-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .profile-photo {
+        width: 160px;
+        height: 160px;
+        border-radius: 24px;
+        object-fit: cover;
+        display: block;
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(249, 115, 22, 0.1));
+        margin-bottom: 18px;
+    }
+
+    .profile-name {
+        margin: 0 0 8px;
+        color: var(--orange-900);
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    .detail {
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(194, 65, 12, 0.12);
+    }
+
+    .detail:last-child {
+        border-bottom: 0;
+    }
+
+    .profile-form-card form p {
+        margin-bottom: 16px;
+    }
+
+    .profile-form-card label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .profile-form-card input,
+    .profile-form-card textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font: inherit;
+    }
+
+    @media (max-width: 850px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="badge">My Profile</span>
+        <h1>Manage your FaithStore customer account.</h1>
+        <p>Update your basic details, upload a profile photo, and keep your contact information current.</p>
+    </div>
+    <aside class="hero-card">
+        <div>Signed in as</div>
+        <strong>{{ request.user.username }}</strong>
+        <p>Your profile changes are saved to your customer account.</p>
+    </aside>
+</section>
+
+<section class="profile-grid">
+    <aside class="profile-card">
+        {% if profile_obj.profile_photo %}
+            <img class="profile-photo" src="{{ profile_obj.profile_photo.url }}" alt="{{ request.user.username }}">
+        {% else %}
+            <div class="profile-photo"></div>
+        {% endif %}
+        <h2 class="profile-name">{{ request.user.first_name }} {{ request.user.last_name }}</h2>
+        <p class="muted">@{{ request.user.username }}</p>
+        <div class="detail">
+            <strong>Email</strong>
+            <div class="muted">{{ request.user.email|default:"No email added yet" }}</div>
+        </div>
+        <div class="detail">
+            <strong>Phone</strong>
+            <div class="muted">{{ profile_obj.phone_number|default:"No phone number added yet" }}</div>
+        </div>
+        <div class="detail">
+            <strong>Address</strong>
+            <div class="muted">{{ profile_obj.address|default:"No address added yet" }}</div>
+        </div>
+    </aside>
+
+    <div class="profile-form-card">
+        <div class="section-head">
+            <div>
+                <h2>Edit Profile</h2>
+                <p>Change your details and upload a new profile photo whenever you want.</p>
+            </div>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ user_form.as_p }}
+            {{ profile_form.as_p }}
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

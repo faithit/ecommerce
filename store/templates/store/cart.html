@@ -1,0 +1,195 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Cart{% endblock %}
+
+{% block extra_head %}
+<style>
+    .cart-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 22px;
+    }
+
+    .cart-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 110px 1fr auto;
+        gap: 16px;
+        align-items: center;
+        padding: 20px;
+        border-radius: 22px;
+        border: 1px solid rgba(194, 65, 12, 0.18);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 247, 237, 0.95));
+    }
+
+    .cart-image {
+        width: 110px;
+        height: 110px;
+        object-fit: cover;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(249, 115, 22, 0.1));
+    }
+
+    .cart-item h3 {
+        margin: 0 0 10px;
+        color: var(--orange-900);
+    }
+
+    .cart-item p {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .price-line {
+        font-weight: bold;
+        color: var(--orange-700);
+        margin-top: 8px;
+    }
+
+    .qty-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+    }
+
+    .qty-form input {
+        width: 90px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font: inherit;
+    }
+
+    .summary-card {
+        height: fit-content;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(194, 65, 12, 0.12);
+    }
+
+    .summary-row:last-child {
+        border-bottom: 0;
+    }
+
+    .empty-cart {
+        padding: 34px 20px;
+        text-align: center;
+        color: var(--muted);
+    }
+
+    @media (max-width: 850px) {
+        .cart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-item {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="badge">Your Cart</span>
+        <h1>Review your FaithStore picks before checkout.</h1>
+        <p>Adjust quantities, remove items, and keep track of the running total with a clean orange-themed cart experience.</p>
+    </div>
+    <aside class="hero-card">
+        <div>Cart total</div>
+        <strong>KSh {{ cart_total }}</strong>
+        <p>{{ cart_count }} item{{ cart_count|pluralize }} currently selected.</p>
+    </aside>
+</section>
+
+<section class="cart-grid">
+    <div class="content-card">
+        <div class="section-head">
+            <div>
+                <h2>Cart Items</h2>
+                <p>Change quantities here and the totals update immediately after submit.</p>
+            </div>
+            <a class="btn btn-outline" href="{% url 'index' %}">Continue Shopping</a>
+        </div>
+
+        {% if cart_items %}
+            <div class="cart-list">
+                {% for item in cart_items %}
+                    <article class="cart-item">
+                        {% if item.product.image %}
+                            <img class="cart-image" src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                            <div class="cart-image"></div>
+                        {% endif %}
+                        <div>
+                            <h3>{{ item.product.name }}</h3>
+                            <p>{{ item.product.description|default:"FaithStore product ready for checkout." }}</p>
+                            <div class="price-line">KSh {{ item.product.price }} each • Subtotal KSh {{ item.item_total }}</div>
+                        </div>
+                        <div>
+                            <form class="qty-form" method="post" action="{% url 'update_cart' item.product.pk %}">
+                                {% csrf_token %}
+                                <input type="number" name="quantity" min="0" max="{{ item.product.stock }}" value="{{ item.quantity }}">
+                                <button class="btn btn-primary" type="submit">Update</button>
+                            </form>
+                            <form class="qty-form" method="post" action="{% url 'remove_from_cart' item.product.pk %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                Your cart is empty. Start by adding products from the shop page.
+            </div>
+        {% endif %}
+    </div>
+
+    <aside class="content-card summary-card">
+        <div class="section-head">
+            <div>
+                <h2>Summary</h2>
+                <p>A simple overview of what is in the cart right now.</p>
+            </div>
+        </div>
+        <div class="summary-row">
+            <span>Items</span>
+            <strong>{{ cart_count }}</strong>
+        </div>
+        <div class="summary-row">
+            <span>Total</span>
+            <strong>KSh {{ cart_total }}</strong>
+        </div>
+        <div class="summary-row">
+            <span>Status</span>
+            <strong>{% if cart_count %}Ready{% else %}Empty{% endif %}</strong>
+        </div>
+        <div class="summary-row">
+            <span>Next step</span>
+            {% if cart_count %}
+                {% if request.user.is_authenticated %}
+                    <a class="btn btn-primary" href="{% url 'checkout' %}">Checkout</a>
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'login' %}">Login to Checkout</a>
+                {% endif %}
+            {% else %}
+                <strong>Add products</strong>
+            {% endif %}
+        </div>
+    </aside>
+</section>
+{% endblock %}

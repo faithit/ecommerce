@@ -1,0 +1,68 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Register{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-wrap {
+        max-width: 560px;
+        margin: 36px auto 0;
+    }
+
+    .auth-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .auth-card h1 {
+        margin: 0 0 10px;
+        color: var(--orange-900);
+    }
+
+    .auth-card p {
+        color: var(--muted);
+    }
+
+    .auth-card form p {
+        margin-bottom: 16px;
+    }
+
+    .auth-card label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .auth-card input, .auth-card textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font: inherit;
+    }
+
+    .helper {
+        margin-top: 14px;
+        color: var(--muted);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <span class="badge">Create Account</span>
+        <h1>Join FaithStore</h1>
+        <p>Create a customer account to manage your details, profile photo, and shopping experience.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" type="submit">Register</button>
+        </form>
+        <p class="helper">Already have an account? <a href="{% url 'login' %}">Sign in here</a>.</p>
+    </div>
+</section>
+{% endblock %}

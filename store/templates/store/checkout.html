@@ -1,0 +1,115 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Checkout{% endblock %}
+
+{% block extra_head %}
+<style>
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 22px;
+    }
+
+    .checkout-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .checkout-card form p {
+        margin-bottom: 16px;
+    }
+
+    .checkout-card label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .checkout-card input,
+    .checkout-card textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font: inherit;
+    }
+
+    .checkout-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(194, 65, 12, 0.12);
+    }
+
+    .checkout-item:last-child {
+        border-bottom: 0;
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    @media (max-width: 850px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="badge">Checkout</span>
+        <h1>Pay with M-Pesa and complete your FaithStore order.</h1>
+        <p>Enter the Safaricom number that should receive the STK push and confirm the delivery address for your order.</p>
+    </div>
+    <aside class="hero-card">
+        <div>Order total</div>
+        <strong>KSh {{ cart_total }}</strong>
+        <p>{{ cart_count }} item{{ cart_count|pluralize }} ready for checkout.</p>
+    </aside>
+</section>
+
+<section class="checkout-grid">
+    <div class="checkout-card">
+        <div class="section-head">
+            <div>
+                <h2>Delivery and Payment</h2>
+                <p>M-Pesa STK push will be sent to the phone number you enter below.</p>
+            </div>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" type="submit">Pay with M-Pesa</button>
+        </form>
+    </div>
+
+    <aside class="checkout-card">
+        <div class="section-head">
+            <div>
+                <h2>Order Summary</h2>
+                <p>Review your order before sending the payment prompt.</p>
+            </div>
+        </div>
+        {% for item in cart_items %}
+            <div class="checkout-item">
+                <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <div class="muted">{{ item.quantity }} x KSh {{ item.product.price }}</div>
+                </div>
+                <strong>KSh {{ item.item_total }}</strong>
+            </div>
+        {% endfor %}
+        <div class="checkout-item">
+            <strong>Total</strong>
+            <strong>KSh {{ cart_total }}</strong>
+        </div>
+    </aside>
+</section>
+{% endblock %}

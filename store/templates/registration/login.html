@@ -1,0 +1,76 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Login{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-wrap {
+        max-width: 520px;
+        margin: 36px auto 0;
+    }
+
+    .auth-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .auth-card h1 {
+        margin: 0 0 10px;
+        color: var(--orange-900);
+    }
+
+    .auth-card p {
+        color: var(--muted);
+    }
+
+    .auth-card form p {
+        margin-bottom: 16px;
+    }
+
+    .auth-card label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .auth-card input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font: inherit;
+    }
+
+    .errors {
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #fee2e2;
+        color: #991b1b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-card">
+        <span class="badge">Account Access</span>
+        <h1>Sign in to FaithStore</h1>
+        <p>Customers can manage their profile here, and admins can still access the dashboard after login.</p>
+
+        {% if form.errors %}
+            <div class="errors">Invalid username or password.</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+        <p>New here? <a href="{% url 'register' %}">Create an account</a>.</p>
+    </div>
+</section>
+{% endblock %}

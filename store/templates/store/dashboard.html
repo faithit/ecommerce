@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        :root {
+            --bg: #f4efe6;
+            --card: #fffaf2;
+            --ink: #1f2933;
+            --muted: #6b7280;
+            --accent: #0f766e;
+            --accent-dark: #115e59;
+            --danger: #b91c1c;
+            --border: #e7dccb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background: linear-gradient(135deg, #f9f4ea, #efe6d6);
+            color: var(--ink);
+        }
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .title h1 {
+            margin: 0;
+            font-size: 2.4rem;
+        }
+        .title p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+        .btn,
+        button,
+        input[type="submit"] {
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font: inherit;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--accent-dark); }
+        .btn-outline {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 12px 30px rgba(31, 41, 51, 0.07);
+        }
+        .stat-label {
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .link-btn {
+            text-decoration: none;
+            color: var(--accent-dark);
+            font-weight: bold;
+        }
+        .danger {
+            color: var(--danger);
+        }
+        .message-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 18px;
+        }
+        .message-list li {
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #dbf5ef;
+            border: 1px solid #99e5d5;
+            margin-bottom: 10px;
+        }
+        .logout-form { margin: 0; }
+        .empty {
+            color: var(--muted);
+            padding: 14px 0 0;
+        }
+        @media (max-width: 640px) {
+            .title h1 { font-size: 2rem; }
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr {
+                border-bottom: 1px solid var(--border);
+                padding: 12px 0;
+            }
+            td {
+                border: 0;
+                padding: 8px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="topbar">
+            <div class="title">
+                <h1>Admin Dashboard</h1>
+                <p>Manage products, inventory, and store updates in one place.</p>
+            </div>
+            <div class="actions">
+                <a class="btn btn-primary" href="{% url 'product_create' %}">Add Product</a>
+                <form class="logout-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline" type="submit">Logout</button>
+                </form>
+            </div>
+        </div>
+
+        {% if messages %}
+            <ul class="message-list">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <section class="stats">
+            <article class="card">
+                <div class="stat-label">Total Products</div>
+                <div class="stat-value">{{ total_products }}</div>
+            </article>
+            <article class="card">
+                <div class="stat-label">Total Stock Units</div>
+                <div class="stat-value">{{ total_stock }}</div>
+            </article>
+        </section>
+
+        <section class="card">
+            <div class="panel-head">
+                <h2>Product List</h2>
+            </div>
+
+            {% if products %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>KSh {{ product.price }}</td>
+                                <td>{{ product.stock }}</td>
+                                <td>{{ product.updated_at|date:"M d, Y H:i" }}</td>
+                                <td class="actions">
+                                    <a class="link-btn" href="{% url 'product_update' product.pk %}">Edit</a>
+                                    <a class="link-btn danger" href="{% url 'product_delete' product.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="empty">No products yet. Add your first product to start managing inventory.</p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

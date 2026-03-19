@@ -1,0 +1,98 @@
+{% extends "store/base.html" %}
+
+{% block title %}FaithStore | Order {{ order.order_code }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .order-grid {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 22px;
+    }
+
+    .order-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .status-pill {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(249, 115, 22, 0.12);
+        color: var(--orange-900);
+        font-weight: bold;
+        margin-top: 12px;
+    }
+
+    .order-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(194, 65, 12, 0.12);
+    }
+
+    .order-line:last-child {
+        border-bottom: 0;
+    }
+
+    .muted {
+        color: var(--muted);
+    }
+
+    @media (max-width: 850px) {
+        .order-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="badge">Order Tracking</span>
+        <h1>Your order {{ order.order_code }} has been created.</h1>
+        <p>Check the status below. If the M-Pesa prompt was sent successfully, complete it on your phone and refresh this page after a moment.</p>
+    </div>
+    <aside class="hero-card">
+        <div>Total amount</div>
+        <strong>KSh {{ order.total_amount }}</strong>
+        <p>Payment method: M-Pesa</p>
+    </aside>
+</section>
+
+<section class="order-grid">
+    <aside class="order-card">
+        <h2>Payment Status</h2>
+        <div class="status-pill">{{ order.get_status_display }}</div>
+        <p class="muted">{{ order.mpesa_response_description|default:"Waiting for an update from M-Pesa." }}</p>
+        {% if order.mpesa_receipt_number %}
+            <p><strong>M-Pesa receipt:</strong> {{ order.mpesa_receipt_number }}</p>
+        {% endif %}
+        <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+        <p><strong>Address:</strong> {{ order.delivery_address }}</p>
+    </aside>
+
+    <div class="order-card">
+        <h2>Items</h2>
+        {% for item in order.items.all %}
+            <div class="order-line">
+                <div>
+                    <strong>{{ item.product.name }}</strong>
+                    <div class="muted">{{ item.quantity }} x KSh {{ item.unit_price }}</div>
+                </div>
+                <strong>KSh {{ item.line_total }}</strong>
+            </div>
+        {% endfor %}
+        <div class="order-line">
+            <strong>Total</strong>
+            <strong>KSh {{ order.total_amount }}</strong>
+        </div>
+    </div>
+</section>
+{% endblock %}
